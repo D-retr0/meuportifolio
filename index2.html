@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>David Sousa — Dev Full Stack</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            neon: {
+              purple: '#a855f7',
+              violet: '#7c3aed',
+              dark: '#1a0533',
+              deeper: '#0d0118',
+              glow: '#c084fc'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { height: 100%; }
+    body { height: 100%; margin: 0; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0d0118; }
+    ::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 3px; }
+
+    /* Noise texture overlay */
+    @keyframes noise {
+      0%, 100% { background-position: 0 0; }
+      10% { background-position: -5% -10%; }
+      20% { background-position: -15% 5%; }
+      30% { background-position: 7% -25%; }
+      40% { background-position: -5% -5%; }
+      50% { background-position: -10% 8%; }
+      60% { background-position: 10% 10%; }
+      70% { background-position: 1% -2%; }
+      80% { background-position: -8% 10%; }
+      90% { background-position: -10% -8%; }
+    }
+
+    /* Network particles movement */
+    @keyframes particleOrbit {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(15px, -10px); }
+      50% { transform: translate(-5px, 20px); }
+      75% { transform: translate(-15px, -5px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes codeFloat {
+      0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+      50% { transform: translateY(-20px) translateX(10px); opacity: 0.6; }
+    }
+
+    @keyframes scanlines {
+      0% { top: -100%; }
+      100% { top: 100%; }
+    }
+
+    @keyframes glitchShift {
+      0%, 100% { clip-path: inset(0 0 0 0); }
+      20% { clip-path: inset(0 0 65% 0); }
+      40% { clip-path: inset(10% 0 0 0); }
+      60% { clip-path: inset(0 0 0 80%); }
+      80% { clip-path: inset(40% 0 10% 0); }
+    }
+
+    /* Glow animations */
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(168,85,247,0.3), 0 0 40px rgba(168,85,247,0.1); }
+      50% { box-shadow: 0 0 30px rgba(168,85,247,0.5), 0 0 60px rgba(168,85,247,0.2); }
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes particleFloat {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-100%) translateX(20px); opacity: 0; }
+    }
+    @keyframes textGlow {
+      0%, 100% { text-shadow: 0 0 10px rgba(168,85,247,0.5); }
+      50% { text-shadow: 0 0 20px rgba(168,85,247,0.8), 0 0 40px rgba(168,85,247,0.3); }
+    }
+    @keyframes borderGlow {
+      0%, 100% { border-color: rgba(168,85,247,0.3); }
+      50% { border-color: rgba(168,85,247,0.7); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+    @keyframes typeWriter {
+      0% { width: 0; }
+      100% { width: 100%; }
+    }
+    @keyframes blinkCursor {
+      0%, 100% { border-right-color: #a855f7; }
+      50% { border-right-color: transparent; }
+    }
+    .typing-text {
+      display: inline-block;
+      border-right: 2px solid #a855f7;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typeWriter 2.5s steps(18, end) forwards, blinkCursor 0.6s infinite;
+    }
+    #typing-role {
+      display: inline-block;
+      border-right: 2px solid #a855f7;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typeWriter 2s steps(20, end) 2.8s forwards, blinkCursor 0.6s infinite 2.8s;
+    }
+
+    .glow-pulse { animation: glowPulse 3s ease-in-out infinite; }
+    .gradient-shift {
+      background-size: 200% 200%;
+      animation: gradientShift 4s ease infinite;
+    }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+    .text-glow { animation: textGlow 3s ease-in-out infinite; }
+    .border-glow { animation: borderGlow 2s ease-in-out infinite; }
+
+    .reveal-up { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-right { opacity: 0; transform: translateX(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal-scale { opacity: 0; transform: scale(0.9); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .revealed { opacity: 1 !important; transform: translateY(0) translateX(0) scale(1) !important; }
+
+    /* Glass morphism */
+    .glass {
+      background: rgba(168, 85, 247, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.15);
+    }
+    .glass-card {
+      background: rgba(168, 85, 247, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card:hover {
+      background: rgba(168, 85, 247, 0.15);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.15);
+      transform: translateY(-4px);
+    }
+
+    /* Particles */
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(168, 85, 247, 0.6);
+      border-radius: 50%;
+      animation: particleFloat linear infinite;
+    }
+
+    /* Background effects container */
+    .bg-effects {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    /* Network canvas for particles */
+    #network-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Cyber grid subtle */
+    .cyber-grid {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(124,58,237,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.08) 1px, transparent 1px);
+      background-size: 100px 100px;
+      opacity: 0.02;
+    }
+
+    /* Glow orb animation */
+    @keyframes orbGlow {
+      0%, 100% { 
+        box-shadow: 0 0 8px rgba(168,85,247,0.4), 0 0 15px rgba(168,85,247,0.2);
+      }
+      50% { 
+        box-shadow: 0 0 12px rgba(168,85,247,0.6), 0 0 25px rgba(168,85,247,0.3);
+      }
+    }
+
+    .network-particle {
+      animation: orbGlow 2s ease-in-out infinite;
+    }
+    .terminal-window {
+      position: relative;
+      width: 100%;
+      background: rgba(13,1,24,0.95);
+      border: 1px solid rgba(168,85,247,0.2);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(168,85,247,0.15), inset 0 0 20px rgba(168,85,247,0.03);
+    }
+
+    .terminal-header {
+      background: rgba(168,85,247,0.08);
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(168,85,247,0.15);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+      color: #a855f7;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    .terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .terminal-dot:nth-child(1) { background: #ff5f56; }
+    .terminal-dot:nth-child(2) { background: #ffbd2e; }
+    .terminal-dot:nth-child(3) { background: #27c93f; }
+
+    .terminal-content {
+      padding: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #a855f7;
+      line-height: 1.8;
+      max-height: 400px;
+      overflow-y: auto;
+      text-shadow: 0 0 5px rgba(168,85,247,0.2);
+    }
+
+    .terminal-line {
+      opacity: 0;
+      animation: slideUp 0.5s ease-out forwards;
+    }
+
+    .terminal-prompt { color: #c084fc; font-weight: 600; }
+    .terminal-output { color: #a855f7; }
+    .terminal-comment { color: #7c3aed; }
+    .terminal-path { color: #a855f7; }
+
+    @media (max-width: 768px) {
+      .terminal-window { display: none !important; }
+    }
+
+    /* Timeline */
+    .timeline-line {
+      background: linear-gradient(to bottom, #7c3aed, rgba(124,58,237,0.1));
+    }
+    .timeline-dot {
+      width: 16px;
+      height: 16px;
+      background: #7c3aed;
+      border: 3px solid #0d0118;
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(168,85,247,0.6);
+    }
+
+    /* Plan highlight */
+    .plan-popular {
+      background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(124,58,237,0.1));
+      border: 2px solid rgba(168,85,247,0.6);
+      box-shadow: 0 0 40px rgba(168,85,247,0.2);
+      transform: scale(1.03);
+    }
+    .plan-popular:hover {
+      box-shadow: 0 0 60px rgba(168,85,247,0.3);
+      border-color: rgba(168,85,247,0.8);
+    }
+
+    /* Btn micro interactions */
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transition: left 0.5s;
+    }
+    .btn-primary:hover::before { left: 100%; }
+    .btn-primary:hover {
+      box-shadow: 0 0 25px rgba(168,85,247,0.5);
+      transform: translateY(-2px);
+    }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+
+    .btn-secondary {
+      border: 1px solid rgba(168,85,247,0.5);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-secondary:hover {
+      background: rgba(168,85,247,0.15);
+      border-color: #a855f7;
+      box-shadow: 0 0 20px rgba(168,85,247,0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Nav */
+    .nav-link {
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 50%;
+      width: 0; height: 2px;
+      background: #a855f7;
+      transition: all 0.3s;
+      transform: translateX(-50%);
+    }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:hover { color: #a855f7; }
+
+    /* Badge */
+    .badge-course {
+      transition: all 0.3s;
+    }
+    .badge-course:hover {
+      background: rgba(168,85,247,0.2);
+      box-shadow: 0 0 15px rgba(168,85,247,0.2);
+      transform: translateX(4px);
+    }
+
+    /* Photo frame */
+    .photo-frame {
+      animation: glowPulse 3s ease-in-out infinite;
+      border: 2px solid rgba(168,85,247,0.4);
+      position: relative;
+      perspective: 1000px;
+      transition: transform 0.1s ease-out;
+    }
+
+    /* Zoom on hover */
+    .photo-frame:hover {
+      transform: scale(1.05);
+    }
+
+    /* Parallax image */
+    .photo-frame img {
+      transition: transform 0.3s ease-out;
+    }
+
+    .photo-frame:hover img {
+      transform: scale(1.1);
+    }
+
+    /* Orbiting particles */
+    @keyframes orbit {
+      0% { transform: rotate(0deg) translateX(120px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(120px) rotate(-360deg); }
+    }
+
+    .orbit-container {
+      position: absolute;
+      inset: -40px;
+      pointer-events: none;
+      animation: orbit 20s linear infinite;
+    }
+
+    .orbit-particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: radial-gradient(circle, #a855f7, #7c3aed);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(168,85,247,0.8), 0 0 24px rgba(168,85,247,0.4);
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    /* Animated gradient overlay */
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      animation: gradientFlow 3s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, rgba(168,85,247,0.3), transparent);
+      background-size: 200% 100%;
+    }
+
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+
+    .section-anchor { scroll-margin-top: 80px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-root" class="w-full h-full overflow-auto text-white font-outfit relative z-10" style="background: linear-gradient(180deg, #050008 0%, #0a0015 50%, #050008 100%);"><!-- BACKGROUND EFFECTS -->
+   <div class="bg-effects"><!-- Network canvas -->
+    <canvas id="network-canvas"></canvas><!-- Cyber grid -->
+    <div class="cyber-grid"></div>
+   </div><!-- NAVBAR -->
+   <nav id="navbar" class="fixed top-0 left-0 w-full z-50 glass transition-all duration-500" style="background: rgba(13,1,24,0.85); backdrop-filter: blur(20px);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16 sm:h-20"><a href="#hero" class="flex items-center gap-2 group">
+       <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg gradient-shift flex items-center justify-center font-mono font-bold text-sm sm:text-base" style="background: linear-gradient(135deg, #7c3aed, #a855f7, #7c3aed);">
+        DS
+       </div>
+       <div class="hidden sm:block">
+        <div class="font-mono font-bold text-sm text-glow" id="nav-name">
+         DAVID SOUSA
+        </div>
+        <div class="text-[10px] text-purple-400 font-mono">
+         Full Stack Developer
+        </div>
+       </div></a>
+      <div class="hidden md:flex items-center gap-6 lg:gap-8"><a href="#hero" class="nav-link text-sm text-gray-300">Home</a> <a href="#sobre" class="nav-link text-sm text-gray-300">Sobre</a> <a href="#experiencia" class="nav-link text-sm text-gray-300">Experiência</a> <a href="#formacao" class="nav-link text-sm text-gray-300">Formação</a> <a href="#portfolio" class="nav-link text-sm text-gray-300">Portfólio</a> <a href="#servicos" class="nav-link text-sm text-gray-300">Serviços</a> <a href="#planos" class="nav-link text-sm text-gray-300">Planos</a> <a href="https://wa.me/73998259574" target="_blank" rel="noopener noreferrer" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold text-white">Contato</a>
+      </div><button id="mobile-menu-btn" class="md:hidden text-gray-300 p-2" aria-label="Menu"> <i data-lucide="menu" style="width:24px;height:24px;"></i> </button>
+     </div>
+    </div><!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden px-4 pb-4" style="background: rgba(13,1,24,0.95);">
+     <div class="flex flex-col gap-3"><a href="#hero" class="nav-link text-sm text-gray-300 py-2">Home</a> <a href="#sobre" class="nav-link text-sm text-gray-300 py-2">Sobre</a> <a href="#experiencia" class="nav-link text-sm text-gray-300 py-2">Experiência</a> <a href="#formacao" class="nav-link text-sm text-gray-300 py-2">Formação</a> <a href="#portfolio" class="nav-link text-sm text-gray-300 py-2">Portfólio</a> <a href="#servicos" class="nav-link text-sm text-gray-300 py-2">Serviços</a> <a href="#planos" class="nav-link text-sm text-gray-300 py-2">Planos</a> <a href="https://wa.me/5573998259574" target="_blank" rel="noopener noreferrer" class="btn-primary px-4 py-2 rounded-lg text-sm font-semibold text-white text-center">Contato</a>
+     </div>
+    </div>
+   </nav><!-- HERO SECTION -->
+   <section id="hero" class="section-anchor relative min-h-[100%] flex items-center overflow-hidden pt-20 sm:pt-24"><!-- Particles container -->
+    <div id="particles" class="absolute inset-0 pointer-events-none overflow-hidden"></div><!-- Grid bg -->
+    <div class="absolute inset-0 opacity-[0.03]" style="background-image: linear-gradient(rgba(168,85,247,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(168,85,247,0.3) 1px, transparent 1px); background-size: 60px 60px;"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 w-full">
+     <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center"><!-- Left -->
+      <div class="space-y-6 sm:space-y-8">
+       <div class="inline-flex items-center gap-2 glass-card px-4 py-2 rounded-full" style="animation: slideLeft 0.8s ease forwards;"><span class="w-2 h-2 bg-green-400 rounded-full" style="animation: glowPulse 2s infinite;"></span> <span class="text-xs sm:text-sm font-mono text-purple-300">Disponível para projetos</span>
+       </div>
+       <h1 id="hero-title" class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold leading-tight" style="animation: slideLeft 0.8s 0.2s ease both;"><span class="bg-clip-text text-transparent gradient-shift" style="background-image: linear-gradient(135deg, #a855f7, #c084fc, #7c3aed, #a855f7); -webkit-background-clip: text;">David Sousa</span> <br><span class="text-white">— Dev Full Stack</span></h1>
+       <p id="hero-subtitle" class="text-sm sm:text-base lg:text-lg text-gray-400 leading-relaxed max-w-xl" style="animation: slideLeft 0.8s 0.4s ease both;">Programador Python e estudante de Análise e Desenvolvimento de Sistemas. Apaixonado por cibersegurança, desenvolvimento de software, automação e soluções que resolvem problemas reais.</p>
+       <div class="flex flex-wrap gap-4" style="animation: slideLeft 0.8s 0.6s ease both;"><a href="https://wa.me/5573998259574" target="_blank" rel="noopener noreferrer" class="btn-primary px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-white flex items-center gap-2 text-sm sm:text-base"> <i data-lucide="message-circle" style="width:18px;height:18px;"></i> Falar no WhatsApp </a> <a href="#portfolio" class="btn-secondary px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-purple-300 flex items-center gap-2 text-sm sm:text-base"> <i data-lucide="code-2" style="width:18px;height:18px;"></i> Ver projetos </a>
+       </div><!-- Tech icons -->
+       <div class="flex gap-4 pt-4" style="animation: slideLeft 0.8s 0.8s ease both;">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 glass-card rounded-lg flex items-center justify-center float-anim" style="animation: float 3s ease-in-out infinite;" title="Python">
+         <svg width="22" height="22" viewbox="0 0 24 24" fill="none">
+          <path d="M12 2C6.48 2 6 4.02 6 5.5V8h6v1H5.5C3.02 9 2 11.48 2 14s1.02 5 3.5 5H8v-3.5C8 13.02 9.98 12 12 12h4c1.1 0 2-.9 2-2V5.5C18 3.02 16.02 2 12 2zm-1.5 2.5a1 1 0 110 2 1 1 0 010-2z" fill="#a855f7" /><path d="M12 22c5.52 0 6-2.02 6-3.5V16h-6v-1h6.5c2.48 0 3.5-2.48 3.5-5s-1.02-5-3.5-5H16v3.5c0 2.48-1.98 3.5-4 3.5h-4c-1.1 0-2 .9-2 2v4.5C6 20.98 7.98 22 12 22zm1.5-2.5a1 1 0 110-2 1 1 0 010 2z" fill="#c084fc" />
+         </svg>
+        </div>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 glass-card rounded-lg flex items-center justify-center float-anim" style="animation: float 3s ease-in-out infinite 0.5s;" title="JavaScript"><span class="font-mono font-bold text-yellow-400 text-sm">JS</span>
+        </div>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 glass-card rounded-lg flex items-center justify-center float-anim" style="animation: float 3s ease-in-out infinite 1s;" title="HTML"><span class="font-mono font-bold text-orange-400 text-sm">&lt;/&gt;</span>
+        </div>
+        <div class="w-10 h-10 sm:w-12 sm:h-12 glass-card rounded-lg flex items-center justify-center float-anim" style="animation: float 3s ease-in-out infinite 1.5s;" title="Database"><i data-lucide="database" style="width:20px;height:20px;color:#a855f7;"></i>
+        </div>
+       </div>
+      </div><!-- Right - Photo placeholder -->
+      <div class="flex justify-center lg:justify-end" style="animation: slideRight 0.8s 0.4s ease both;">
+       <div class="relative">
+        <div class="absolute -inset-4 rounded-3xl opacity-40 blur-2xl" style="background: linear-gradient(135deg, #7c3aed, #a855f7);"></div>
+        <div class="photo-frame relative w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-3xl overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.1));">
+         <!-- Orbiting particles -->
+         <div class="orbit-container">
+          <div class="orbit-particle"></div>
+          <div class="orbit-particle" style="animation-delay: 6.67s; top: 50%; left: 50%; transform: translateX(-50%) translateY(-50%);"></div>
+          <div class="orbit-particle" style="animation-delay: 13.33s; bottom: 0; top: auto; left: 50%; transform: translateX(-50%);"></div>
+         </div><!-- Photo with overlay --> <img id="profile-photo" src="img/foto.png" alt="Foto de perfil" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; border-radius: inherit; position: relative; z-index: 2;">
+         <div class="photo-overlay"></div>
+        </div><!-- Floating elements -->
+        <div class="absolute -top-3 -right-3 glass-card px-3 py-2 rounded-lg float-anim z-20"><span class="text-xs font-mono text-purple-300">Full Stack</span>
+        </div>
+        <div class="absolute -bottom-3 -left-3 glass-card px-3 py-2 rounded-lg float-anim z-20" style="animation-delay:1.5s;"><span class="text-xs font-mono text-green-400">● Online</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SOBRE MIM -->
+   <section id="sobre" class="section-anchor relative py-20 sm:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12 sm:mb-16">
+      <span class="font-mono text-purple-400 text-sm reveal-up">// about me</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Sobre <span class="text-purple-400 text-glow">mim</span></h2>
+     </div>
+     <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div class="reveal-left"><!-- Terminal Card -->
+       <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="terminal-header">
+         <div class="terminal-dot"></div>
+         <div class="terminal-dot"></div>
+         <div class="terminal-dot"></div><span class="ml-4 text-xs text-gray-500 font-mono">about_me.py</span>
+        </div>
+        <div id="about-terminal" class="terminal-content" style="max-height: 320px;">
+        </div>
+       </div>
+       <div class="mt-6 flex flex-wrap gap-3">
+        <span class="glass-card px-3 py-1.5 rounded-full text-xs font-mono text-purple-300">Python</span> <span class="glass-card px-3 py-1.5 rounded-full text-xs font-mono text-purple-300">JavaScript</span> <span class="glass-card px-3 py-1.5 rounded-full text-xs font-mono text-purple-300">HTML/CSS</span> <span class="glass-card px-3 py-1.5 rounded-full text-xs font-mono text-purple-300">SQL</span> <span class="glass-card px-3 py-1.5 rounded-full text-xs font-mono text-purple-300">Git</span>
+       </div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 reveal-right">
+       <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));">
+         <i data-lucide="terminal" style="width:24px;height:24px;color:#a855f7;"></i>
+        </div>
+        <h3 class="font-semibold text-sm sm:text-base">Python</h3>
+        <p class="text-xs text-gray-500 mt-1">Automação &amp; Backend</p>
+       </div>
+       <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));">
+         <i data-lucide="layers" style="width:24px;height:24px;color:#c084fc;"></i>
+        </div>
+        <h3 class="font-semibold text-sm sm:text-base">Full Stack</h3>
+        <p class="text-xs text-gray-500 mt-1">Front &amp; Backend</p>
+       </div>
+       <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));">
+         <i data-lucide="code" style="width:24px;height:24px;color:#a855f7;"></i>
+        </div>
+        <h3 class="font-semibold text-sm sm:text-base">HTML/CSS</h3>
+        <p class="text-xs text-gray-500 mt-1">Design Responsivo</p>
+       </div>
+       <div class="glass-card rounded-2xl p-5 sm:p-6 text-center group">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));">
+         <i data-lucide="wifi" style="width:24px;height:24px;color:#c084fc;"></i>
+        </div>
+        <h3 class="font-semibold text-sm sm:text-base">Redes</h3>
+        <p class="text-xs text-gray-500 mt-1">Infraestrutura</p>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- EXPERIÊNCIA -->
+   <section id="experiencia" class="section-anchor relative py-20 sm:py-28">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12 sm:mb-16"><span class="font-mono text-purple-400 text-sm reveal-up">// experience</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Experiência <span class="text-purple-400 text-glow">profissional</span></h2>
+     </div>
+     <div class="relative"><!-- Timeline line -->
+      <div class="absolute left-6 sm:left-8 top-0 bottom-0 w-px timeline-line"></div><!-- Experience 1 -->
+      <div class="relative pl-16 sm:pl-20 pb-12 reveal-left">
+       <div class="absolute left-[17px] sm:left-[25px] top-1 timeline-dot"></div>
+       <div class="glass-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center gap-3 mb-3"><span class="text-xs font-mono px-3 py-1 rounded-full" style="background: rgba(168,85,247,0.2); color: #c084fc;">Atual</span> <span class="text-xs text-gray-500 font-mono">Julho 2024 — Atual</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold mb-1">Técnico em Informática</h3>
+        <p class="text-purple-400 font-mono text-sm mb-4">Fundação FLEM</p>
+        <ul class="space-y-2 text-sm text-gray-400">
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Suporte técnico a usuários</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Diagnóstico e resolução de problemas</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Instalação e manutenção de computadores</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Administração de rede LAN</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Configuração de switches e roteadores</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Treinamento em infraestrutura de redes</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Suporte a laboratórios de informática</li>
+        </ul>
+       </div>
+      </div><!-- Experience 2 -->
+      <div class="relative pl-16 sm:pl-20 reveal-left" style="transition-delay:0.2s;">
+       <div class="absolute left-[17px] sm:left-[25px] top-1 timeline-dot" style="opacity:0.6;"></div>
+       <div class="glass-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-wrap items-center gap-3 mb-3"><span class="text-xs text-gray-500 font-mono">Novembro 2019 — Agosto 2021</span>
+        </div>
+        <h3 class="text-lg sm:text-xl font-bold mb-1">Estagiário de Informática</h3>
+        <p class="text-purple-400 font-mono text-sm mb-4">Prefeitura Municipal de Itororó</p>
+        <ul class="space-y-2 text-sm text-gray-400">
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Suporte técnico no Fundo Municipal de Saúde</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Manutenção de computadores</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Configuração de rede local</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Suporte sistema e-SUS</li>
+         <li class="flex items-start gap-2"><i data-lucide="chevron-right" style="width:14px;height:14px;color:#7c3aed;flex-shrink:0;margin-top:3px;"></i>Atualizações e orientação aos usuários</li>
+        </ul>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- FORMAÇÃO -->
+   <section id="formacao" class="section-anchor relative py-20 sm:py-28">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12 sm:mb-16"><span class="font-mono text-purple-400 text-sm reveal-up">// education</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Formação <span class="text-purple-400 text-glow">acadêmica</span></h2>
+     </div>
+     <div class="grid md:grid-cols-2 gap-6">
+      <div class="glass-card rounded-2xl p-6 sm:p-8 reveal-scale">
+       <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));"><i data-lucide="graduation-cap" style="width:24px;height:24px;color:#a855f7;"></i>
+        </div>
+        <div>
+         <h3 class="font-bold text-lg">CETEP</h3>
+         <p class="text-purple-400 text-sm font-mono mt-1">Curso Técnico em Informática</p>
+         <p class="text-xs text-gray-500 mt-2 font-mono">2018 — 2022</p><span class="inline-block mt-3 text-xs px-3 py-1 rounded-full" style="background: rgba(34,197,94,0.15); color: #4ade80;">✓ Concluído</span>
+        </div>
+       </div>
+      </div>
+      <div class="glass-card rounded-2xl p-6 sm:p-8 reveal-scale" style="transition-delay:0.15s;">
+       <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background: linear-gradient(135deg, rgba(168,85,247,0.3), rgba(124,58,237,0.2));"><i data-lucide="book-open" style="width:24px;height:24px;color:#c084fc;"></i>
+        </div>
+        <div>
+         <h3 class="font-bold text-lg">UniCesumar</h3>
+         <p class="text-purple-400 text-sm font-mono mt-1">Análise e Desenvolvimento de Sistemas</p>
+         <p class="text-xs text-gray-500 mt-2 font-mono">Cursando</p><span class="inline-block mt-3 text-xs px-3 py-1 rounded-full" style="background: rgba(168,85,247,0.15); color: #c084fc;">⟳ Em andamento</span>
+        </div>
+       </div>
+      </div>
+     </div><!-- Cursos -->
+     <div class="mt-16">
+      <div class="text-center mb-8"><span class="font-mono text-purple-400 text-sm reveal-up">// courses</span>
+       <h3 class="text-2xl sm:text-3xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Cursos &amp; <span class="text-purple-400">Certificações</span></h3>
+      </div>
+      <div class="space-y-3 max-w-2xl mx-auto">
+       <div class="badge-course glass-card rounded-xl px-5 py-4 flex items-center gap-4 reveal-up"><i data-lucide="award" style="width:20px;height:20px;color:#a855f7;flex-shrink:0;"></i>
+        <div>
+         <p class="font-semibold text-sm">Fundamentos de TI</p>
+         <p class="text-xs text-gray-500 font-mono">Fundação Bradesco</p>
+        </div><span class="ml-auto text-xs px-2 py-1 rounded-full flex-shrink-0" style="background: rgba(34,197,94,0.15); color: #4ade80;">✓</span>
+       </div>
+       <div class="badge-course glass-card rounded-xl px-5 py-4 flex items-center gap-4 reveal-up" style="transition-delay:0.1s;"><i data-lucide="award" style="width:20px;height:20px;color:#c084fc;flex-shrink:0;"></i>
+        <div>
+         <p class="font-semibold text-sm">Desenvolvimento Web Full Stack</p>
+         <p class="text-xs text-gray-500 font-mono">Udemy — Cursando</p>
+        </div><span class="ml-auto text-xs px-2 py-1 rounded-full flex-shrink-0" style="background: rgba(168,85,247,0.15); color: #c084fc;">⟳</span>
+       </div>
+       <div class="badge-course glass-card rounded-xl px-5 py-4 flex items-center gap-4 reveal-up" style="transition-delay:0.2s;"><i data-lucide="shield" style="width:20px;height:20px;color:#a855f7;flex-shrink:0;"></i>
+        <div>
+         <p class="font-semibold text-sm">Do Bug ao Bounty</p>
+         <p class="text-xs text-gray-500 font-mono">Pato Academy — Cursando</p>
+        </div><span class="ml-auto text-xs px-2 py-1 rounded-full flex-shrink-0" style="background: rgba(168,85,247,0.15); color: #c084fc;">⟳</span>
+       </div>
+       <div class="badge-course glass-card rounded-xl px-5 py-4 flex items-center gap-4 reveal-up" style="transition-delay:0.3s;"><i data-lucide="terminal" style="width:20px;height:20px;color:#c084fc;flex-shrink:0;"></i>
+        <div>
+         <p class="font-semibold text-sm">Python</p>
+         <p class="text-xs text-gray-500 font-mono">Curso em Vídeo — Cursando</p>
+        </div><span class="ml-auto text-xs px-2 py-1 rounded-full flex-shrink-0" style="background: rgba(168,85,247,0.15); color: #c084fc;">⟳</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- PORTFÓLIO -->
+   <section id="portfolio" class="section-anchor relative py-20 sm:py-28">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12 sm:mb-16"><span class="font-mono text-purple-400 text-sm reveal-up">// portfolio</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Projetos <span class="text-purple-400 text-glow">desenvolvidos</span></h2>
+      <p class="text-sm sm:text-base text-gray-400 leading-relaxed mt-6 max-w-2xl mx-auto reveal-up" style="transition-delay:0.2s;">Confira alguns dos sites que criei para empresas e profissionais. Cada projeto é desenvolvido com atenção aos detalhes, performance e conversão.</p>
+     </div>
+     <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+      <!-- Projeto 1 -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center"><img id="project-img-1" src="img/automaquiagem.png" alt="Curso Automaquiagem" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex items-center justify-center&quot;><i data-lucide=&quot;palette&quot; style=&quot;width:48px;height:48px;color:#a855f7;&quot;></i></div>'; lucide.createIcons();">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">Curso Automaquiagem</h3>
+        <p class="text-sm text-gray-400 mb-4">Site de Raquel Vilanova com apresentação de cursos de automaquiagem. Design moderno e atrativo para captar alunos.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">HTML</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">CSS</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">JavaScript</span>
+        </div><a href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"> Visitar site <i data-lucide="external-link" style="width:14px;height:14px;"></i> </a>
+       </div>
+      </div><!-- Projeto 2 -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300" style="transition-delay:0.1s;">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center"><img id="project-img-2" src="img/wk-tech.png" alt="WK Assistência Técnica" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex items-center justify-center&quot;><i data-lucide=&quot;cpu&quot; style=&quot;width:48px;height:48px;color:#a855f7;&quot;></i></div>'; lucide.createIcons();">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">WK Assistência Técnica</h3>
+        <p class="text-sm text-gray-400 mb-4">Site da WK Assistência com apresentação de serviços de reparo de computadores, notebooks e placas de vídeo.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">HTML</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">CSS</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">JavaScript</span>
+        </div><a href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"> Visitar site <i data-lucide="external-link" style="width:14px;height:14px;"></i> </a>
+       </div>
+      </div><!-- Projeto 3 -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300" style="transition-delay:0.2s;">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center"><img id="project-img-3" src="img/academia.png" alt="Academia Mix Core Training" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex items-center justify-center&quot;><i data-lucide=&quot;dumbbell&quot; style=&quot;width:48px;height:48px;color:#a855f7;&quot;></i></div>'; lucide.createIcons();">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">Academia Mix Core Training</h3>
+        <p class="text-sm text-gray-400 mb-4">Site da Academia Mix com apresentação de treinos, professores e diferenciais da academia.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">HTML</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">CSS</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">JavaScript</span>
+        </div><a href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"> Visitar site <i data-lucide="external-link" style="width:14px;height:14px;"></i> </a>
+       </div>
+      </div><!-- Projeto 4 -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300" style="transition-delay:0.3s;">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center"><img id="project-img-4" src="img/advogado.png" alt="Dr. João Farias" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex items-center justify-center&quot;><i data-lucide=&quot;briefcase&quot; style=&quot;width:48px;height:48px;color:#a855f7;&quot;></i></div>'; lucide.createIcons();">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">Dr. João Farias</h3>
+        <p class="text-sm text-gray-400 mb-4">Site do Dr. João Farias, advogado especialista em direitos de passageiros aéreos. Apresentação de serviços e área de contato.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">HTML</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">CSS</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">JavaScript</span>
+        </div><a href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"> Visitar site <i data-lucide="external-link" style="width:14px;height:14px;"></i> </a>
+       </div>
+      </div><!-- Projeto 5 -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300" style="transition-delay:0.4s;">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center"><img id="project-img-5" src="img/fotografo.png" alt="Fotógrafo" loading="lazy" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=&quot;flex items-center justify-center&quot;><i data-lucide=&quot;camera&quot; style=&quot;width:48px;height:48px;color:#a855f7;&quot;></i></div>'; lucide.createIcons();">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">Fotógrafo</h3>
+        <p class="text-sm text-gray-400 mb-4">Portfolio de fotografia com galeria responsiva e apresentação dos serviços fotográficos oferecidos.</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">HTML</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">CSS</span> <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(168,85,247,0.15); color: #c084fc;">JavaScript</span>
+        </div><span class="inline-flex items-center gap-2 text-sm font-semibold text-gray-500"> Em desenvolvimento <i data-lucide="loader" style="width:14px;height:14px;"></i> </span>
+       </div>
+      </div><!-- Projeto 6 (Espaço para futuro) -->
+      <div class="glass-card rounded-2xl overflow-hidden group reveal-scale hover:border-purple-400/60 transition-all duration-300" style="transition-delay:0.5s;">
+       <div class="relative h-48 sm:h-56 overflow-hidden bg-gradient-to-br from-purple-900/40 to-violet-900/40 flex items-center justify-center">
+        <div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300" style="background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(124,58,237,0.1));"></div>
+        <div class="relative text-center">
+         <i data-lucide="plus" style="width:48px;height:48px;color:#7c3aed;margin:0 auto;opacity:0.5;"></i>
+         <p class="text-xs text-purple-300 font-mono mt-2">Próximo projeto</p>
+        </div>
+       </div>
+       <div class="p-5 sm:p-6">
+        <h3 class="font-bold text-lg mb-2">Seu projeto aqui</h3>
+        <p class="text-sm text-gray-400 mb-4">Estou sempre aberto a novos desafios e projetos interessantes. Vamos transformar sua ideia em realidade?</p>
+        <div class="flex flex-wrap gap-2 mb-5">
+         <span class="text-xs px-2.5 py-1 rounded-full font-mono" style="background: rgba(124,58,237,0.15); color: #7c3aed;">Disponível</span>
+        </div><a href="https://wa.me/5573998259574?text=Olá! Tenho um projeto para você" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-purple-400 hover:text-purple-300 transition-colors"> Conversar <i data-lucide="message-circle" style="width:14px;height:14px;"></i> </a>
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- SERVIÇOS -->
+   <section id="servicos" class="section-anchor relative py-20 sm:py-28">
+    <div class="absolute inset-0 opacity-30" style="background: radial-gradient(ellipse at center, rgba(124,58,237,0.15) 0%, transparent 70%);"></div>
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center"><span class="font-mono text-purple-400 text-sm reveal-up">// services</span>
+     <h2 id="services-title" class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Seu negócio merece um <span class="text-purple-400 text-glow">site de verdade</span></h2>
+     <p id="services-text" class="text-sm sm:text-base text-gray-400 leading-relaxed mt-6 max-w-2xl mx-auto reveal-up" style="transition-delay:0.2s;">Crio sites profissionais para pequenos negócios, autônomos e empreendedores com entrega rápida, design moderno e suporte contínuo mensal.</p>
+     <div class="mt-10 reveal-up" style="transition-delay:0.3s;"><a href="https://wa.me/5573998259574?text=Olá! Quero meu site profissional" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center gap-3 px-8 sm:px-10 py-4 sm:py-5 rounded-2xl font-bold text-white text-base sm:text-lg"> <i data-lucide="rocket" style="width:22px;height:22px;"></i> Quero meu site </a>
+     </div><!-- Feature badges -->
+     <div class="flex flex-wrap justify-center gap-4 mt-10 reveal-up" style="transition-delay:0.4s;">
+      <div class="glass-card px-4 py-2 rounded-full flex items-center gap-2"><i data-lucide="zap" style="width:14px;height:14px;color:#a855f7;"></i> <span class="text-xs text-gray-300">Entrega rápida</span>
+      </div>
+      <div class="glass-card px-4 py-2 rounded-full flex items-center gap-2"><i data-lucide="smartphone" style="width:14px;height:14px;color:#a855f7;"></i> <span class="text-xs text-gray-300">100% responsivo</span>
+      </div>
+      <div class="glass-card px-4 py-2 rounded-full flex items-center gap-2"><i data-lucide="headphones" style="width:14px;height:14px;color:#a855f7;"></i> <span class="text-xs text-gray-300">Suporte contínuo</span>
+      </div>
+     </div>
+    </div>
+   </section><!-- PLANOS -->
+   <section id="planos" class="section-anchor relative py-20 sm:py-28">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center mb-12 sm:mb-16"><span class="font-mono text-purple-400 text-sm reveal-up">// pricing</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mt-3 reveal-up" style="transition-delay:0.1s;">Planos &amp; <span class="text-purple-400 text-glow">Preços</span></h2>
+     </div>
+     <div class="grid md:grid-cols-3 gap-6 lg:gap-8 items-start"><!-- Plan 1 -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 reveal-scale">
+       <div class="mb-6">
+        <h3 class="text-xl font-bold">Landing Page</h3>
+        <div class="mt-3"><span class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style="background-image: linear-gradient(135deg, #a855f7, #c084fc); -webkit-background-clip: text;">R$600</span>
+        </div>
+       </div>
+       <ul class="space-y-3 mb-8 text-sm text-gray-400">
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>1 página completa</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Apresentação do negócio</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Botão WhatsApp</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Design responsivo</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Entrega em até 5 dias</li>
+       </ul>
+       <div class="text-xs text-transparent-500 mb-5 glass px-3 py-2 rounded-lg"><i data-lucide="plus" style="width:12px;height:12px;display:inline;"></i> R$80/mês suporte e hospedagem
+       </div><a href="https://wa.me/5573998259574?text=Olá! Quero o plano Landing Page" target="_blank" rel="noopener noreferrer" class="btn-secondary block text-center px-6 py-3 rounded-xl font-semibold text-purple-300 text-sm"> Escolher plano </a>
+      </div><!-- Plan 2 - Popular -->
+      <div class="plan-popular glass-card rounded-2xl p-6 sm:p-8 reveal-scale relative" style="transition-delay:0.15s;">
+       <div class="absolute -top-3 left-1/2 -translate-x-1/2"><span class="px-4 py-1 rounded-full text-xs font-bold text-white" style="background: linear-gradient(135deg, #7c3aed, #a855f7);"> ⭐ MAIS POPULAR </span>
+       </div>
+       <div class="mb-6 mt-2">
+        <h3 class="text-xl font-bold">Site Profissional para Empresas</h3>
+        <div class="mt-3"><span class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style="background-image: linear-gradient(135deg, #a855f7, #c084fc); -webkit-background-clip: text;">R$1.497</span>
+        </div>
+       </div>
+       <ul class="space-y-3 mb-8 text-sm text-gray-300">
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Até 5 páginas</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Home, Sobre, Serviços, Contato</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Formulário de contato</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Google Maps integrado</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Design responsivo</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>SEO básico</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Entrega em até 10 dias</li>
+       </ul>
+       <div class="text-xs text-transparent-500 mb-5 glass px-3 py-2 rounded-lg"><i data-lucide="plus" style="width:12px;height:12px;display:inline;"></i> R$120/mês suporte e hospedagem
+       </div><a href="https://wa.me/5573998259574?text=Olá! Quero o plano Site Institucional" target="_blank" rel="noopener noreferrer" class="btn-primary block text-center px-6 py-3 rounded-xl font-semibold text-white text-sm"> Escolher plano </a>
+      </div><!-- Plan 3 -->
+      <div class="glass-card rounded-2xl p-6 sm:p-8 reveal-scale" style="transition-delay:0.3s;">
+       <div class="mb-6">
+        <h3 class="text-xl font-bold">Projeto Personalizado</h3>
+        <div class="mt-3"><span class="text-3xl sm:text-4xl font-bold bg-clip-text text-transparent" style="background-image: linear-gradient(135deg, #a855f7, #c084fc); -webkit-background-clip: text;">Sob consulta</span>
+        </div>
+       </div>
+       <ul class="space-y-3 mb-8 text-sm text-gray-400">
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>E-commerce completo</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Painel administrativo</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Blog integrado</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Integrações personalizadas</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Funcionalidades sob medida</li>
+        <li class="flex items-center gap-2"><i data-lucide="check" style="width:16px;height:16px;color:#a855f7;"></i>Suporte premium</li>
+       </ul>
+       <div class="text-xs text-transparent-500 mb-5 glass px-3 py-2 rounded-lg">
+        Hospedagem e suporte sob consulta
+       </div><a href="https://wa.me/5573998259574?text=Olá! Quero um projeto personalizado" target="_blank" rel="noopener noreferrer" class="btn-secondary block text-center px-6 py-3 rounded-xl font-semibold text-purple-300 text-sm"> Solicitar orçamento </a>
+      </div>
+     </div>
+    </div>
+   </section><!-- FOOTER -->
+   <footer class="relative py-12 sm:py-16 border-t border-purple-900/30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="text-center space-y-6">
+      <div class="flex items-center justify-center gap-2">
+       <div class="w-8 h-8 rounded-lg gradient-shift flex items-center justify-center font-mono font-bold text-sm" style="background: linear-gradient(135deg, #7c3aed, #a855f7, #7c3aed);">
+        DS
+       </div><span class="font-mono font-bold text-sm text-glow">DAVID SOUSA</span>
+      </div>
+      <p class="text-gray-500 text-sm">Full Stack Developer — @bossvlr_</p>
+      <div class="flex justify-center gap-4"><a href="https://wa.me/5573998259574" target="_blank" rel="noopener noreferrer" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center" aria-label="WhatsApp"> <i data-lucide="message-circle" style="width:18px;height:18px;color:#a855f7;"></i> </a> <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center" aria-label="GitHub"> <i data-lucide="github" style="width:18px;height:18px;color:#a855f7;"></i> </a> <a href="https://instagram.com/bossvlr_" target="_blank" rel="noopener noreferrer" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center" aria-label="Instagram"> <i data-lucide="instagram" style="width:18px;height:18px;color:#a855f7;"></i> </a> <a href="https://linkedin.com/in/david-sousa-496a02238/" target="_blank" rel="noopener noreferrer" class="w-10 h-10 glass-card rounded-lg flex items-center justify-center" aria-label="LinkedIn"> <i data-lucide="linkedin" style="width:18px;height:18px;color:#a855f7;"></i> </a>
+      </div>
+      <p class="text-xs text-gray-600 font-mono">© 2026  David Sousa. Todos os direitos reservados.</p>
+     </div>
+    </div>
+   </footer>
+   <script>
+    // Terminal about me - Python style
+    const aboutTerminal = [
+      { type: 'comment', text: '# Quem sou eu' },
+      { type: 'output', text: '' },
+
+      { type: 'keyword', text: 'def sobre_mim():' },
+
+      { type: 'bullet', text: '    • Programador Python e estudante de Análise e Desenvolvimento de Sistemas' },
+      { type: 'bullet', text: '    • Co-Founder da Estação 5' },
+      { type: 'bullet', text: '    • Experiência com suporte técnico, infraestrutura e desenvolvimento web' },
+      { type: 'bullet', text: '    • Automação, sistemas modernos e soluções digitais eficientes' },
+      { type: 'bullet', text: '    • Interesse forte em cybersecurity aplicada ao desenvolvimento' },
+      { type: 'string', text: '    return "Transformando ideias em soluções digitais 🚀"' },
+      { type: 'string', text: '    foco = "Automação • Web • Cybersecurity"' }
+    ];
+    function initAboutTerminal() {
+      const terminal = document.getElementById('about-terminal');
+      if (!terminal) return;
+
+      aboutTerminal.forEach((line, i) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.className = 'terminal-line';
+          div.style.animationDelay = `${i * 0.1}s`;
+          
+          if (line.type === 'comment') {
+            div.innerHTML = `<span style="color: #7c3aed;">${line.text}</span>`;
+          } else if (line.type === 'keyword') {
+            div.innerHTML = `<span style="color: #a855f7; font-weight: 600;">${line.text}</span>`;
+          } else if (line.type === 'function') {
+            div.innerHTML = `<span style="color: #c084fc;">${line.text}</span>`;
+          } else if (line.type === 'bullet') {
+            div.innerHTML = `<span style="color: #cbd5e1; padding-left: 12px;">${line.text}</span>`;
+          } else {
+            div.innerHTML = `<span style="color: #a855f7;">${line.text}</span>`;
+          }
+          
+          terminal.appendChild(div);
+          terminal.scrollTop = terminal.scrollHeight;
+        }, i * 100);
+      });
+    }
+
+    // Init when section is visible
+    const aboutSection = document.getElementById('sobre');
+    const observerAbout = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          if (!entry.target.dataset.terminalInit) {
+            initAboutTerminal();
+            entry.target.dataset.terminalInit = 'true';
+          }
+          observerAbout.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    if (aboutSection) observerAbout.observe(aboutSection);
+
+    // Default config
+    const defaultConfig = {
+      hero_title: 'David Sousa — Dev Full Stack',
+      hero_subtitle: 'Programador Python e estudante de Análise e Desenvolvimento de Sistemas. Apaixonado por cibersegurança, desenvolvimento de software, automação e soluções que resolvem problemas reais.',
+      about_text: 'Sou programador Python e desenvolvedor Full Stack com experiência prática em suporte técnico, infraestrutura de redes e desenvolvimento web. Atualmente curso Análise e Desenvolvimentoddd de Sistemas e trabalho criando soluções eficientes para problemas reais com foco em performance, segurança e usabilidade.',
+      services_title: 'Seu negócio merece um site de verdade',
+      services_text: 'Crio sites profissionais para pequenos negócios, autônomos e empreendedores com entrega rápida, design moderno e suporte contínuo mensal.',
+      project1_image: 'img/automaquiagem.png',
+      project2_image: 'img/wk-tech.png',
+      project3_image: 'img/academia.png',
+      project4_image: 'img/advogado.png',
+      project5_image: 'img/fotografo.png',
+      background_color: '#0a0012',
+      surface_color: '#0d0118',
+      text_color: '#e2e8f0',
+      primary_action_color: '#a855f7',
+      secondary_action_color: '#7c3aed',
+      font_family: 'Outfit',
+      font_size: 16
+    };
+
+    // Element SDK init
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const c = { ...defaultConfig, ...config };
+
+          // Text updates
+          const heroTitle = document.getElementById('hero-title');
+          if (heroTitle) {
+            const parts = (c.hero_title || defaultConfig.hero_title).split('—');
+            heroTitle.innerHTML = `<span class="bg-clip-text text-transparent gradient-shift" style="background-image: linear-gradient(135deg, ${c.primary_action_color}, #c084fc, ${c.secondary_action_color}, ${c.primary_action_color}); -webkit-background-clip: text;">${(parts[0] || '').trim()}</span><br><span style="color: ${c.text_color};">— ${(parts[1] || 'Dev Full Stack').trim()}</span>`;
+          }
+
+          const heroSub = document.getElementById('hero-subtitle');
+          if (heroSub) {
+            heroSub.textContent = c.hero_subtitle || defaultConfig.hero_subtitle;
+            heroSub.style.color = 'rgba(148,163,184,0.9)';
+          }
+
+          const aboutText = document.getElementById('about-text');
+          if (aboutText) {
+            aboutText.textContent = c.about_text || defaultConfig.about_text;
+          }
+
+          const servTitle = document.getElementById('services-title');
+          if (servTitle) {
+            const text = c.services_title || defaultConfig.services_title;
+            const lastWord = text.split(' ').pop();
+            const rest = text.substring(0, text.lastIndexOf(' '));
+            servTitle.innerHTML = `${rest} <span class="text-glow" style="color: ${c.primary_action_color};">${lastWord}</span>`;
+          }
+
+          const servText = document.getElementById('services-text');
+          if (servText) servText.textContent = c.services_text || defaultConfig.services_text;
+
+          // Update project images
+          const imgs = [
+            { id: 'project-img-1', key: 'project1_image' },
+            { id: 'project-img-2', key: 'project2_image' },
+            { id: 'project-img-3', key: 'project3_image' },
+            { id: 'project-img-4', key: 'project4_image' },
+            { id: 'project-img-5', key: 'project5_image' }
+          ];
+          
+          imgs.forEach(img => {
+            const el = document.getElementById(img.id);
+            if (el) {
+              el.src = c[img.key] || defaultConfig[img.key];
+            }
+          });
+
+          // Colors
+          const root = document.getElementById('app-root');
+          if (root) {
+            root.style.background = `linear-gradient(180deg, ${c.background_color} 0%, ${c.surface_color} 50%, ${c.background_color} 100%)`;
+            root.style.color = c.text_color;
+          }
+
+          // Font
+          const font = c.font_family || defaultConfig.font_family;
+          const baseStack = 'Outfit, sans-serif';
+          document.body.style.fontFamily = `${font}, ${baseStack}`;
+
+          // Font size
+          const size = c.font_size || defaultConfig.font_size;
+          document.querySelectorAll('h1').forEach(el => el.style.fontSize = '');
+          document.querySelectorAll('h2').forEach(el => el.style.fontSize = `${size * 2.2}px`);
+          document.querySelectorAll('p').forEach(el => { if (!el.closest('.glass-card') || el.id) el.style.fontSize = `${size}px`; });
+        },
+        mapToCapabilities: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return {
+            recolorables: [
+              { get: () => c.background_color || defaultConfig.background_color, set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); }},
+              { get: () => c.surface_color || defaultConfig.surface_color, set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }},
+              { get: () => c.text_color || defaultConfig.text_color, set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); }},
+              { get: () => c.primary_action_color || defaultConfig.primary_action_color, set: (v) => { c.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }},
+              { get: () => c.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { c.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }}
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => c.font_family || defaultConfig.font_family,
+              set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+            },
+            fontSizeable: {
+              get: () => c.font_size || defaultConfig.font_size,
+              set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+            }
+          };
+        },
+        mapToEditPanelValues: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return new Map([
+            ['hero_title', c.hero_title || defaultConfig.hero_title],
+            ['hero_subtitle', c.hero_subtitle || defaultConfig.hero_subtitle],
+            ['about_text', c.about_text || defaultConfig.about_text],
+            ['services_title', c.services_title || defaultConfig.services_title],
+            ['services_text', c.services_text || defaultConfig.services_text],
+            ['project1_image', c.project1_image || defaultConfig.project1_image],
+            ['project2_image', c.project2_image || defaultConfig.project2_image],
+            ['project3_image', c.project3_image || defaultConfig.project3_image],
+            ['project4_image', c.project4_image || defaultConfig.project4_image],
+            ['project5_image', c.project5_image || defaultConfig.project5_image]
+          ]);
+        }
+      });
+    }
+
+    // Mobile menu
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    let menuOpen = false;
+    mobileBtn.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('hidden', !menuOpen);
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Scroll reveal
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right, .reveal-scale').forEach(el => observer.observe(el));
+
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Particles
+    function createParticles() {
+      const container = document.getElementById('particles');
+      if (!container) return;
+      for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        p.style.width = (1 + Math.random() * 2) + 'px';
+        p.style.height = p.style.width;
+        container.appendChild(p);
+      }
+    }
+    createParticles();
+
+    // Network canvas - Connected particles animation
+    const canvas = document.getElementById('network-canvas');
+    if (canvas && canvas.getContext) {
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      
+      function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      class NetworkParticle {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.vx = (Math.random() - 0.5) * 0.5;
+          this.vy = (Math.random() - 0.5) * 0.5;
+          this.radius = 1.5 + Math.random() * 1.5;
+          this.pulsePhase = Math.random() * Math.PI * 2;
+          this.pulseSpeed = 0.01 + Math.random() * 0.01;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.pulsePhase += this.pulseSpeed;
+
+          // Bounce off walls
+          if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+          if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+          // Keep within bounds
+          this.x = Math.max(0, Math.min(canvas.width, this.x));
+          this.y = Math.max(0, Math.min(canvas.height, this.y));
+        }
+
+        draw() {
+          const pulse = Math.sin(this.pulsePhase) * 0.5 + 0.5;
+          const alpha = 0.3 + pulse * 0.4;
+          const size = this.radius * (0.8 + pulse * 0.4);
+
+          ctx.fillStyle = `rgba(168, 85, 247, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glow effect
+          ctx.strokeStyle = `rgba(168, 85, 247, ${alpha * 0.5})`;
+          ctx.lineWidth = 0.5;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, size + 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Initialize particles
+      const particleCount = 12;
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new NetworkParticle());
+      }
+
+      function drawConnections() {
+        const maxDistance = 200;
+
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < maxDistance) {
+              const alpha = (1 - distance / maxDistance) * 0.15;
+              ctx.strokeStyle = `rgba(168, 85, 247, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function animate() {
+        // Clear with fade effect for motion blur
+        ctx.fillStyle = 'rgba(5, 0, 8, 0.05)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Update and draw particles
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+
+        // Draw connecting lines
+        drawConnections();
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+    }
+
+    // Navbar scroll effect
+    const appRoot = document.getElementById('app-root');
+    const navbar = document.getElementById('navbar');
+    appRoot.addEventListener('scroll', () => {
+      if (appRoot.scrollTop > 50) {
+        navbar.style.background = 'rgba(13,1,24,0.95)';
+      } else {
+        navbar.style.background = 'rgba(13,1,24,0.85)';
+      }
+    });
+
+    // Parallax photo effect on mouse move
+    const photoFrame = document.querySelector('.photo-frame');
+    if (photoFrame) {
+      photoFrame.addEventListener('mousemove', (e) => {
+        const rect = photoFrame.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        // Calculate angle from center
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const angleX = (y - centerY) / centerY * 15;
+        const angleY = (centerX - x) / centerX * 15;
+        
+        photoFrame.style.transform = `perspective(1000px) rotateX(${angleX}deg) rotateY(${angleY}deg) scale(1.05)`;
+      });
+
+      photoFrame.addEventListener('mouseleave', () => {
+        photoFrame.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+      });
+    }
+   </script>
+  </div>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9e235856f7942eda',t:'MTc3NDQ5ODY0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
